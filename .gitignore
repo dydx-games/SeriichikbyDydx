@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.local
+node_modules/
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+playwright-report/
+*.zip

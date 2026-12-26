@@ -1,0 +1,21 @@
+name: Test (no credentials)
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Local throwaway PostgreSQL-compatible engine
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false @electric-sql/pglite@0.3.14
+          node tests/db/test-db.mjs
+          node tests/db/test-v2.mjs
+          node tests/db/test-v3.mjs
+          node tests/db/test-chat.mjs
+          node tests/db/test-brand.mjs

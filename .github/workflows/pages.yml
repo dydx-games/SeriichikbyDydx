@@ -1,0 +1,33 @@
+name: Publish Mini App (static web only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/**','scripts/prepare-pages.mjs','.github/workflows/pages.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Public settings only
+        run: node scripts/prepare-pages.mjs
+        env:
+          MINIAPP_API_URL: ${{ vars.MINIAPP_API_URL }}
+          BOT_USERNAME: ${{ vars.BOT_USERNAME }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
